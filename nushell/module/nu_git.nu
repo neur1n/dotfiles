@@ -111,7 +111,7 @@ def spawn-status-job [cwd: string, request_id: string, on_update: closure] {
             {kind: "error"}
           })
 
-        try { $result | job send $supervisor } catch { null } | ignore
+        try { $result | job send $supervisor } catch { null }
       })
 
     let received = (
