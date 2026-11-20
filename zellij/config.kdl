@@ -11,8 +11,8 @@ keybinds preset="unlock-first" unlock="Alt g" {
 }
 
 default_shell "nu"
-pane_frame_style "full"
 scroll_mode_sync false
+theme "clack"
 
 ui {
   pane_frames {
