@@ -1,6 +1,6 @@
 {
   "layout": {
-    "bar": "line"
+    "bar": "squares"
   },
   "statusLine": {
     "window": {

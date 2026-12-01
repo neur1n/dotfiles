@@ -12,11 +12,6 @@
         "type": "local",
         "disabled": false,
         "codemode": false
-      },
-      "rea": {
-        "command": ["rea", "mcp"],
-        "type": "local",
-        "disabled": false
       }
     }
   },
@@ -47,24 +42,7 @@
     "@slkiser/opencode-quota@latest"
   ],
   "providers": {
-    "openai": {
-      "models": {
-        "gpt-6.1-sol": {
-          "limit": {
-            "context": 500000,
-            "input": 372000,
-            "output": 128000
-          }
-        },
-        "gpt-5.6-luna": {
-          "limit": {
-            "context": 500000,
-            "input": 372000,
-            "output": 128000
-          }
-        }
-      }
-    }
+    "openai": {}
   },
   "snapshots": true,
   "websearch": {
