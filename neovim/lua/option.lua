@@ -1,20 +1,18 @@
 local M = {}
 
 local fonts = {
-  {name = "0xProto Nerd Font Mono"        , size = 10},
-  {name = "Agave Nerd Font Mono"          , size = 13},
+  {name = "0xProto Nerd Font Mono"        , size = 11},
   {name = "AnnotationM Nerd Font Mono"    , size = 11},
-  {name = "AtkynsonMono Nerd Font Mono"   , size = 10},
+  {name = "AtkynsonMono Nerd Font Mono"   , size = 11},
   {name = "CaskaydiaCove Nerd Font Mono"  , size = 12},
-  {name = "ComicShannsMono Nerd Font Mono", size = 12},
-  {name = "DepartureMono Nerd Font Mono"  , size = 10},
+  {name = "ComicShannsMono Nerd Font Mono", size = 13},
+  {name = "DepartureMono Nerd Font Mono"  , size = 11},
   {name = "FiraCode Nerd Font Mono"       , size = 11},
-  {name = "GohuFont uni11 Nerd Font Mono" , size = 12.5},
+  {name = "GohuFont uni11 Nerd Font Mono" , size = 13},
   {name = "Hurmit Nerd Font Mono"         , size = 11},
   {name = "IntoneMono Nerd Font Mono"     , size = 11},
-  {name = "JetBrainsMono Nerd Font Mono"  , size = 11},
-  {name = "RecMonoCasual Nerd Font Mono"  , size = 11},
-  {name = "SpaceMono Nerd Font Mono"      , size = 11},
+  {name = "JetBrainsMono Nerd Font Mono"  , size = 12},
+  {name = "RecMonoCasual Nerd Font Mono"  , size = 12},
 }
 
 local options = {
