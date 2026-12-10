@@ -47,7 +47,7 @@ function Test-PathEntry {
 function Add-Entry {
   param(
     [string]$Source,
-    [ValidateSet('File', 'Directory')][string]$SourceKind,
+    [ValidateSet('File', 'Directory', 'ManagedDirectory')][string]$SourceKind,
     [string]$Destination,
     [ValidateSet('SymbolicLink', 'Junction')][string]$LinkKind,
     [ValidateSet('Create', 'Existing')][string]$ParentPolicy
@@ -274,8 +274,16 @@ switch ($profile) {
   }
   'zellij' {
     Require-Env 'APPDATA'
+    $src = Join-Path $repoRoot 'zellij'
     $dst = Join-Path $env:APPDATA 'Zellij\config'
-    Add-Entry (Join-Path $repoRoot 'zellij') Directory $dst Junction Create
+    Add-Entry $src Directory $dst Junction Create
+    $localAppData = [Environment]::GetFolderPath('LocalApplicationData', 'DoNotVerify')
+    if ([string]::IsNullOrWhiteSpace($localAppData)) {
+      Fail 'Cannot determine the Local AppData folder for the Zellij cache.'
+    }
+    $contractDir = 'contract_version_1'
+    $cacheDir = Join-Path $localAppData 'Zellij\cache'
+    Add-Entry (Join-Path $src $contractDir) ManagedDirectory (Join-Path $cacheDir $contractDir) Junction Create
     $openTarget = $dst
   }
   default {
@@ -284,12 +292,14 @@ switch ($profile) {
 }
 
 foreach ($entry in $entries) {
-  if ($entry.SourceKind -eq 'Directory') {
-    if (-not (Test-Path -LiteralPath $entry.Source -PathType Container)) {
-      Fail "Source directory does not exist: $($entry.Source)"
+  if ($entry.SourceKind -eq 'File') {
+    if (-not (Test-Path -LiteralPath $entry.Source -PathType Leaf)) {
+      Fail "Source file does not exist: $($entry.Source)"
     }
-  } elseif (-not (Test-Path -LiteralPath $entry.Source -PathType Leaf)) {
-    Fail "Source file does not exist: $($entry.Source)"
+  } elseif ($entry.SourceKind -eq 'ManagedDirectory' -and -not (Test-PathEntry $entry.Source)) {
+    Add-PlannedParent $entry.Source
+  } elseif (-not (Test-Path -LiteralPath $entry.Source -PathType Container)) {
+    Fail "Source directory does not exist: $($entry.Source)"
   }
 
   $parent = [System.IO.Path]::GetDirectoryName($entry.Destination)
@@ -342,7 +352,7 @@ foreach ($parent in $plannedParents) {
 
   if (Test-PathEntry $parent) {
     Undo-CreatedItems
-    Fail "Destination parent became unavailable: $parent"
+    Fail "Directory became unavailable: $parent"
   }
 
   try {
@@ -351,7 +361,7 @@ foreach ($parent in $plannedParents) {
     Write-Output "Created directory: $parent"
   } catch {
     Undo-CreatedItems
-    Fail "Failed to create destination parent ${parent}: $($_.Exception.Message)"
+    Fail "Failed to create directory ${parent}: $($_.Exception.Message)"
   }
 }
 

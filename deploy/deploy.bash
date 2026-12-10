@@ -211,6 +211,17 @@ case "$profile" in
     ;;
   zellij)
     add_entry "$repo_root/zellij" directory "$HOME/.config/zellij" create
+    if [[ "$platform" == macos ]]; then
+      cache_dir="$HOME/Library/Caches/org.Zellij-Contributors.Zellij"
+    else
+      cache_home="$HOME/.cache"
+      if [[ ${XDG_CACHE_HOME:-} == /* ]]; then
+        cache_home=$XDG_CACHE_HOME
+      fi
+      cache_dir="$cache_home/zellij"
+    fi
+    contract_dir=contract_version_1
+    add_entry "$repo_root/zellij/$contract_dir" managed-directory "$cache_dir/$contract_dir" create
     open_target="$HOME/.config/zellij"
     ;;
   *)
@@ -227,6 +238,8 @@ for (( index=0; index<${#sources[@]}; index++ )); do
 
   if [[ "$kind" == file ]]; then
     [[ -f "$src" ]] || fail "Source file does not exist: $src"
+  elif [[ "$kind" == managed-directory && ! -e "$src" && ! -L "$src" ]]; then
+    append_planned_parent "$src"
   else
     [[ -d "$src" ]] || fail "Source directory does not exist: $src"
   fi
@@ -283,12 +296,12 @@ for (( parent_index=0; parent_index<${#planned_parents[@]}; parent_index++ )); d
 
   if [[ -e "$parent" || -L "$parent" ]]; then
     rollback
-    fail "Destination parent became unavailable: $parent"
+    fail "Directory became unavailable: $parent"
   fi
 
   if ! mkdir "$parent"; then
     rollback
-    fail "Failed to create destination parent: $parent"
+    fail "Failed to create directory: $parent"
   fi
 
   created_parents[${#created_parents[@]}]=$parent

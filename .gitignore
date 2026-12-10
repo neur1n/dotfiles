@@ -19,5 +19,9 @@
 /opencode/service.json
 # opencode}}}
 
+#-------------------------------------------------------------------- zellij{{{
+/zellij/contract_version_1/
+# zellij}}}
+
 .DS_Store
 snippet.json
