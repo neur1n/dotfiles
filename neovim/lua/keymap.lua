@@ -2,7 +2,6 @@ local M = {}
 
 function M.setup()
   vim.keymap.set("n", "G", "Gzz", {noremap = true})
-  vim.keymap.set("n", "Q", "<NOP>", {noremap = true})
   vim.keymap.set("n", "<C-i>", "<C-i>zz", {noremap = true})
   vim.keymap.set("n", "<C-o>", "<C-o>zz", {noremap = true})
 

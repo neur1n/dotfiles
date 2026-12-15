@@ -1,7 +1,5 @@
 local M = {}
 
-local Palette = require("palette")
-
 local Component = require("noline.component")
 local Tabline = require("noline.tabline")
 
@@ -11,29 +9,11 @@ local Runner = require("plugconf.noline.runner")
 local Tab = require("plugconf.noline.tab")
 local VCS = require("plugconf.noline.vcs")
 
-local function get_color()
-  local palette = Palette.get(Palette.current())
-
-  return {
-    palette.red,
-    palette.orange,
-    palette.yellow,
-    palette.green,
-    palette.blue,
-    palette.cyan,
-    palette.purple,
-  }
-end
-
-function M.render(color)
+function M.render(palette, color)
   if not State.tal_initialized then
-    local palette = Palette.get(Palette.current())
     local bg = palette.bgm
-    local c = 0
 
-    math.randomseed(os.time())
-
-    c = math.random(#color)
+    local c = math.random(#color)
     vim.api.nvim_set_hl(0, "NTab", {
       fg = color[c].g, bg = bg.g, bold = true, reverse = true,
       ctermfg = color[c].c, ctermbg = bg.c, cterm = {bold = true, reverse = true},
@@ -100,11 +80,10 @@ function M.update()
   State.tal_initialized = true
 end
 
-function M.redraw()
+function M.redraw(palette, color)
   State.tal_initialized = false
 
-  local color = get_color()
-  M.render(color)
+  M.render(palette, color)
   M.update()
 end
 

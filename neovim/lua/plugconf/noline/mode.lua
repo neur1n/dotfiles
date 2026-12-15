@@ -40,20 +40,14 @@ local link_map = {
   ["t"]   =  "C",
 }
 
-local prev_mode = ""
+local prev_mode
 
-local curr_mode = ""
+function M.highlight(force)
+  local mode = link_map[vim.api.nvim_get_mode().mode] or "N"
 
-function M.highlight()
-  for i = 1, #vim.api.nvim_list_wins() do
-    if i == vim.api.nvim_win_get_number(0) then
-      curr_mode = link_map[vim.api.nvim_get_mode().mode]
-
-      if curr_mode ~= prev_mode then
-        prev_mode = curr_mode
-        vim.api.nvim_set_hl(0, "NMode", {link = "NMode" .. curr_mode, force = true})
-      end
-    end
+  if force or mode ~= prev_mode then
+    vim.api.nvim_set_hl(0, "NMode", {link = "NMode" .. mode})
+    prev_mode = mode
   end
 end
 
@@ -78,6 +72,16 @@ function M.get(l_decor, r_decor)
   end
 
   return expr
+end
+
+function M.multicursor()
+  local mc = package.loaded["mcursor"]
+  local mode = mc and mc.mode()
+  if mode == "mcursor" then
+    return "MC"
+  elseif mode == "mcursor-follow" then
+    return "MC="
+  end
 end
 
 return M

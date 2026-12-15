@@ -1,7 +1,5 @@
 local M = {}
 
-local Palette = require("palette")
-
 local Component = require("noline.component")
 local Buffer = require("noline.buffer")
 local Edit = require("noline.edit")
@@ -13,37 +11,20 @@ local Diagnosis = require("plugconf.noline.diagnosis")
 local Mode = require("plugconf.noline.mode")
 local Tag = require("plugconf.noline.tag")
 
-local function get_color()
-  local palette = Palette.get(Palette.current())
-
-  return {
-    palette.red,
-    palette.orange,
-    palette.yellow,
-    palette.green,
-    palette.blue,
-    palette.cyan,
-    palette.purple,
-  }
-end
-
-function M.render_c(color)
+function M.render_c(palette, color)
   if not State.stl_initialized then
-    local palette = Palette.get(Palette.current())
     local bg = palette.bgm
-    local c = 0
 
-    math.randomseed(os.time())
-
-    c = math.random(#color)
+    local c = math.random(#color)
     vim.api.nvim_set_hl(0, "NStart", {
       fg = color[c].g, bg = bg.g,
       ctermfg = color[c].c, ctermbg = bg.c,
       force = true
     })
-    vim.api.nvim_set_hl(0, "NEnd", {
-      fg = color[c].g, bg = bg.g,
-      ctermfg = color[c].c, ctermbg = bg.c,
+    vim.api.nvim_set_hl(0, "NEnd", {link = "NStart"})
+    vim.api.nvim_set_hl(0, "NMCursor", {
+      fg = color[c].g, bg = bg.g, reverse = true,
+      ctermfg = color[c].c, ctermbg = bg.c, cterm = {reverse = true},
       force = true
     })
 
@@ -142,18 +123,14 @@ function M.render_c(color)
     })
   end
 
-  Mode.highlight()
+  Mode.highlight(true)
 end
 
-function M.render_nc(color)
+function M.render_nc(palette, color)
   if not State.stl_initialized then
-    local palette = Palette.get(Palette.current())
     local bg = palette.bgm
-    local c = 0
 
-    math.randomseed(os.time())
-
-    c = math.random(#color)
+    local c = math.random(#color)
     vim.api.nvim_set_hl(0, "NNameNC", {
       fg = color[c].g, bg = bg.g,
       ctermfg = color[c].c, ctermbg = bg.c,
@@ -166,32 +143,11 @@ function M.render_nc(color)
       force = true
     })
 
-    vim.api.nvim_set_hl(0, "NTagNC", {
-      fg = palette.fgm.g, bg = bg.g, bold = true,
-      ctermfg = palette.fgm.c, ctermbg = bg.c, cterm = {bold = true},
-      force = true
-    })
-
-    vim.api.nvim_set_hl(0, "NDiagENC", {
-      fg = palette.red.g, bg = bg.g,
-      ctermfg = palette.red.c, ctermbg = bg.c,
-      force = true
-    })
-    vim.api.nvim_set_hl(0, "NDiagWNC", {
-      fg = palette.yellow.g, bg = bg.g,
-      ctermfg = palette.yellow.c, ctermbg = bg.c,
-      force = true
-    })
-    vim.api.nvim_set_hl(0, "NDiagHNC", {
-      fg = palette.blue.g, bg = bg.g,
-      ctermfg = palette.blue.c, ctermbg = bg.c,
-      force = true
-    })
-    vim.api.nvim_set_hl(0, "NDiagINC", {
-      fg = palette.green.g, bg = bg.g,
-      ctermfg = palette.green.c, ctermbg = bg.c,
-      force = true
-    })
+    vim.api.nvim_set_hl(0, "NTagNC", {link = "NTag"})
+    vim.api.nvim_set_hl(0, "NDiagENC", {link = "NDiagE"})
+    vim.api.nvim_set_hl(0, "NDiagWNC", {link = "NDiagW"})
+    vim.api.nvim_set_hl(0, "NDiagHNC", {link = "NDiagH"})
+    vim.api.nvim_set_hl(0, "NDiagINC", {link = "NDiagI"})
 
     c = math.random(#color)
     vim.api.nvim_set_hl(0, "NFileInfoNC", {
@@ -218,14 +174,19 @@ local glyph = {
 function M.setup_c()
   Mode.highlight()
 
-  local expr = ""
+  local expr = Component.create(decor["left"], "NStart")
+  local label = Mode.multicursor()
+  if label then
+    expr = expr .. Component.create(label, "NMCursor")
+    expr = expr .. Component.create(decor["right"], "NStart")
+  end
 
-  expr = expr .. Component.create(decor["right"], "NStart")
-
-  expr = expr .. Component.create(Mode.get(" "), "NMode")
-  expr = expr .. Component.create(Edit.paste("P", decor["sep"]), "NMode")
-  expr = expr .. Component.create(Edit.spell("S", decor["sep"]), "NMode")
-  expr = expr .. Component.create(" ", "NMode")
+  expr = expr .. Component.create({
+    Mode.get(" "),
+    Edit.paste("P", decor["sep"]),
+    Edit.spell("S", decor["sep"]),
+    " ",
+  }, "NMode")
 
   expr = expr .. Component.create(decor["left"], "NNameD")
   expr = expr .. Component.create({Buffer.number(), decor["sep"], File.name()}, "NName")
@@ -311,12 +272,11 @@ function M.update()
   State.stl_initialized = true
 end
 
-function M.redraw()
+function M.redraw(palette, color)
   State.stl_initialized = false
 
-  local color = get_color()
-  M.render_c(color)
-  M.render_nc(color)
+  M.render_c(palette, color)
+  M.render_nc(palette, color)
   M.update()
 end
 

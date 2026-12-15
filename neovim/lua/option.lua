@@ -69,7 +69,6 @@ function M.set_font()
     width = tonumber(output:match("(%d+)")) or width
   end
 
-  math.randomseed(os.time())
   local font = fonts[math.random(#fonts)]
   local size = font.size
   if width > 2560 then

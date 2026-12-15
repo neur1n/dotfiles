@@ -171,7 +171,6 @@ function M.get(name)
     current = name
     return palette[name]
   else
-    math.randomseed(os.time())
     current = pltname[math.random(#pltname)]
     return palette[current]
   end

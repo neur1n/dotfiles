@@ -2,7 +2,7 @@ local M = {}
 
 local State = require("plugconf.noline.state")
 
-local decorators = {
+local decorator = {
   {["left"] = "",  ["right"] = "", ["sep"] = "│"},
   {["left"] = "",  ["right"] = "", ["sep"] = "│"},
   {["left"] = "",  ["right"] = "", ["sep"] = "│"},
@@ -17,8 +17,7 @@ function M.get()
   local group = {}
 
   if (not State.stl_initialized) or (not State.tal_initialized) then
-    math.randomseed(os.time())
-    group = decorators[math.random(#decorators)]
+    group = decorator[math.random(#decorator)]
   end
 
   return group

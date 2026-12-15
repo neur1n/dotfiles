@@ -17,15 +17,6 @@ local plugin = {
     config = require("plugconf.blink-cmp").setup,
   },
   {
-    "nvim-focus/focus.nvim",
-    lazy = true,
-    cmd = {
-      "FocusEnable",
-      "FocusToggle",
-    },
-    config = require("plugconf.focus").setup,
-  },
-  {
     "ibhagwan/fzf-lua",
     lazy = true,
     keys = require("plugconf.fzf-lua").keymap,
@@ -58,6 +49,17 @@ local plugin = {
     config = require("plugconf.indent-blankline").setup,
   },
   {
+    "neur1n/mcursor.nvim",
+    config = require("plugconf.mcursor").setup,
+  },
+  {
+    "nvim-mini/mini.files",
+    version = "*",
+    lazy = true,
+    keys = require("plugconf.mini-files").keymap,
+    config = require("plugconf.mini-files").setup,
+  },
+  {
     "neur1n/noline.nvim",
     lazy = false,
     event = "ColorScheme *",
@@ -71,13 +73,6 @@ local plugin = {
       "ColorizerToggle",
     },
     config = require("plugconf.nvim-colorizer").setup,
-  },
-  {
-    "nvim-mini/mini.files",
-    version = "*",
-    lazy = true,
-    keys = require("plugconf.mini-files").keymap,
-    config = require("plugconf.mini-files").setup,
   },
   {
     "mfussenegger/nvim-dap",
@@ -113,12 +108,6 @@ local plugin = {
     "matze/vim-move",
     lazy = true,
     event = "VeryLazy",
-  },
-  {
-    "mg979/vim-visual-multi",
-    lazy = true,
-    event = "VeryLazy",
-    init = require("plugconf.vim-visual-multi").setup,
   },
   {
     "sindrets/winshift.nvim",

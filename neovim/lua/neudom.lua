@@ -36,18 +36,45 @@ local function create_group(palette)
   return {basic = basic, rainbow = rainbow}
 end
 
-local function rainbow_group(rainbow)
-  math.randomseed(os.time())
-  for group, _ in pairs(rainbow[math.random(#rainbow)]) do
-    return group
+local function define_variant(group, option, reverse_fg)
+  vim.api.nvim_set_hl(0, group, option)
+
+  vim.api.nvim_set_hl(
+    0, group .. "Bold",
+    vim.tbl_extend("force", option, {bold = true, cterm = {bold = true}}))
+
+  vim.api.nvim_set_hl(
+    0, group .. "Italic",
+    vim.tbl_extend("force", option, {italic = true, cterm = {italic = true}}))
+
+  if reverse_fg then
+    vim.api.nvim_set_hl(0, group .. "ReverseBold", {
+      fg = reverse_fg.g, bg = option.fg, bold = true,
+      ctermfg = reverse_fg.c, ctermbg = option.ctermfg, cterm = {bold = true},
+    })
   end
 end
 
-local function rainbow_option(rainbow)
-  math.randomseed(os.time())
-  for _, option in pairs(rainbow[math.random(#rainbow)]) do
+local function pick_accent(rainbow)
+  local function pick()
+    return next(rainbow[math.random(#rainbow)])
+  end
+
+  local function pick_option()
+    local _, option = pick()
     return option
   end
+
+  return {
+    CursorLineNr = pick(),
+    MoreMsg = pick(),
+    FloatBorder = pick(),
+    PmenuSel = pick_option(),
+    PmenuThumb = pick_option(),
+    Question = pick_option(),
+    TabLineSel = pick(),
+    Title = pick(),
+  }
 end
 
 local function rainbow_shuffle()
@@ -61,7 +88,6 @@ local function rainbow_shuffle()
     "NeuPurple"
   }
 
-  math.randomseed(os.time())
   for i = #rainbow, 2, -1 do
     local j = math.random(i)
     rainbow[i], rainbow[j] = rainbow[j], rainbow[i]
@@ -70,19 +96,16 @@ local function rainbow_shuffle()
   return rainbow
 end
 
-local function hl_native(rainbow)
-  local palette = Palette.get(Palette.current())
-  local option = {}
-
+local function hl_native(palette, accent)
   vim.api.nvim_set_hl(0, "Comment", {fg = palette.graym.g, italic = true, ctermfg = palette.graym.c, cterm = {italic = true}})
   vim.api.nvim_set_hl(0, "Normal", {fg = palette.fgm.g, bg = palette.bgm.g, ctermfg = palette.fgm.c, ctermbg = palette.bgm.c})
   vim.api.nvim_set_hl(0, "NormalNC", {fg = palette.fgm.g, bg = palette.bgs.g, ctermfg = palette.fgm.c, ctermbg = palette.bgs.c})
 
   -- Order mostly following `:h highlight-groups`.
   vim.api.nvim_set_hl(0, "ColorColumn", {bg = palette.bgs.g, ctermbg = palette.bgs.c})
+  vim.api.nvim_set_hl(0, "CurSearch", {fg = palette.bgh.g, bg = palette.special.g, bold = true, ctermfg = palette.bgh.c, ctermbg = palette.special.c, cterm = {bold = true}})
   vim.api.nvim_set_hl(0, "Cursor", {reverse = true, cterm = {reverse = true}})
   vim.api.nvim_set_hl(0, "lCursor", {link = "Cursor"})
-  vim.api.nvim_set_hl(0, "CursorIM", {link = "Cursor"})
   vim.api.nvim_set_hl(0, "CursorColumn", {link = "ColorColumn"})
   vim.api.nvim_set_hl(0, "CursorLine", {link = "ColorColumn"})
   vim.api.nvim_set_hl(0, "Directory", {link = "NeuBlueBold"})
@@ -92,40 +115,28 @@ local function hl_native(rainbow)
   vim.api.nvim_set_hl(0, "DiffText", {fg = palette.bgm.g, bg = palette.yellow.g, ctermfg = palette.bgm.c, ctermbg = palette.yellow.c})
   vim.api.nvim_set_hl(0, "EndOfBuffer", {link = "NeuGrayM"})
   vim.api.nvim_set_hl(0, "TermCursor", {link = "NeuSpecialBold"})
-  vim.api.nvim_set_hl(0, "ErrorMsg", {fg = palette.bgm.g, bg = palette.red.g, bold = true, ctermfg = palette.bgm.c, ctermbg = palette.red.c, cterm = {bold = true}})
+  vim.api.nvim_set_hl(0, "OkMsg", {link = "NeuGreenReverseBold"})
+  vim.api.nvim_set_hl(0, "WarningMsg", {link = "NeuYellowReverseBold"})
+  vim.api.nvim_set_hl(0, "ErrorMsg", {link = "NeuRedReverseBold"})
   vim.api.nvim_set_hl(0, "Folded", {link = "Comment"})
-  vim.api.nvim_set_hl(0, "FoldColumn", {link = "Comment"})
-  vim.api.nvim_set_hl(0, "IncSearch", {fg = palette.bgh.g, bg = palette.special.g, bold = true, ctermfg = palette.bgh.c, ctermbg = palette.special.c, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "Substitute", {link = "IncSearch"})
+  vim.api.nvim_set_hl(0, "SignColumn", {link = "Comment"})
   vim.api.nvim_set_hl(0, "LineNr", {link = "NeuGrayM"})
-  vim.api.nvim_set_hl(0, "CursorLineNr", {link = rainbow_group(rainbow)})
-  vim.api.nvim_set_hl(0, "LineNrAbove", {link = "LineNr"})
-  vim.api.nvim_set_hl(0, "LineNrBelow", {link = "LineNr"})
-  vim.api.nvim_set_hl(0, "CursorLineFold", {link = "FoldColumn"})
-  vim.api.nvim_set_hl(0, "CursorLineSign", {link = "SignColumn"})
+  vim.api.nvim_set_hl(0, "CursorLineNr", {link = accent.CursorLineNr})
   vim.api.nvim_set_hl(0, "MatchParen", {bg = palette.grays.g, underline = true, ctermbg = palette.grays.c, cterm = {underline = true}})
   vim.api.nvim_set_hl(0, "ModeMsg", {link = "Normal"})
   vim.api.nvim_set_hl(0, "MsgArea", {link = "Normal"})
-  vim.api.nvim_set_hl(0, "MsgSeparator", {link = "Normal"})
-  vim.api.nvim_set_hl(0, "MoreMsg", {link = rainbow_group(rainbow)})
+  vim.api.nvim_set_hl(0, "MoreMsg", {link = accent.MoreMsg})
   vim.api.nvim_set_hl(0, "NonText", {link = "Comment"})
-  vim.api.nvim_set_hl(0, "NormalFloat", {link = "Comment"})
-  vim.api.nvim_set_hl(0, "FloatBorder", {link = rainbow_group(rainbow)})
+  vim.api.nvim_set_hl(0, "NormalFloat", {link = "Normal"})
+  vim.api.nvim_set_hl(0, "FloatBorder", {link = accent.FloatBorder})
   vim.api.nvim_set_hl(0, "FloatTitle", {link = "FloatBorder"})
-  option = rainbow_option(rainbow)
   vim.api.nvim_set_hl(0, "Pmenu", {})
-  vim.api.nvim_set_hl(0, "PmenuSel", {fg = palette.bgm.g, bg = option.fg, bold = true, ctermfg = palette.bgm.c, ctermbg = option.ctermfg, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "PmenuKind", {link = "Pmenu"})
-  vim.api.nvim_set_hl(0, "PmenuKindSel", {link = "PmenuSel"})
-  vim.api.nvim_set_hl(0, "PmenuExtra", {link = "Pmenu"})
-  vim.api.nvim_set_hl(0, "PmenuExtraSel", {link = "PmenuSel"})
-  vim.api.nvim_set_hl(0, "PmenuBar", {bg = palette.bgm.g, ctermbg = palette.bgm.c})
-  option = rainbow_option(rainbow)
-  vim.api.nvim_set_hl(0, "PmenuThumb", {bg = option.fg, ctermbg = option.ctermfg})
-  option = rainbow_option(rainbow)
-  vim.api.nvim_set_hl(0, "Question", {fg = option.fg, bg = palette.bgm.g, ctermfg = option.ctermfg, ctermbg = palette.bgm.c})
+  vim.api.nvim_set_hl(0, "PmenuSel", {fg = palette.bgm.g, bg = accent.PmenuSel.fg, bold = true, ctermfg = palette.bgm.c, ctermbg = accent.PmenuSel.ctermfg, cterm = {bold = true}})
+  vim.api.nvim_set_hl(0, "PmenuSbar", {bg = palette.bgm.g, ctermbg = palette.bgm.c})
+  vim.api.nvim_set_hl(0, "PmenuThumb", {bg = accent.PmenuThumb.fg, ctermbg = accent.PmenuThumb.ctermfg})
+  vim.api.nvim_set_hl(0, "Question", {fg = accent.Question.fg, bg = palette.bgm.g, ctermfg = accent.Question.ctermfg, ctermbg = palette.bgm.c})
   vim.api.nvim_set_hl(0, "QuickFixLine", {link = "CursorLine"})
-  vim.api.nvim_set_hl(0, "Search", {link = "IncSearch"})
+  vim.api.nvim_set_hl(0, "Search", {fg = palette.special.g, bg = palette.graym.g, ctermfg = palette.special.c, ctermbg = palette.graym.c})
   vim.api.nvim_set_hl(0, "SpecialKey", {link = "Comment"})
   vim.api.nvim_set_hl(0, "SpellBad", {fg = palette.red.g, undercurl = true, ctermfg = palette.red.c, cterm = {undercurl = true}})
   vim.api.nvim_set_hl(0, "SpellCap", {fg = palette.orange.g, undercurl = true, ctermfg = palette.orange.c, cterm = {undercurl = true}})
@@ -133,15 +144,10 @@ local function hl_native(rainbow)
   vim.api.nvim_set_hl(0, "SpellRare", {fg = palette.green.g, undercurl = true, ctermfg = palette.green.c, cterm = {undercurl = true}})
   vim.api.nvim_set_hl(0, "StatusLine", {link = "Normal"})
   vim.api.nvim_set_hl(0, "StatusLineNC", {link = "StatusLine"})
-  vim.api.nvim_set_hl(0, "TabLine", {link = "Normal"})
-  vim.api.nvim_set_hl(0, "TabLineFill", {link = "Normal"})
-  vim.api.nvim_set_hl(0, "TabLineSel", {link = rainbow_group(rainbow)})
-  vim.api.nvim_set_hl(0, "Title", {link = rainbow_group(rainbow)})
+  vim.api.nvim_set_hl(0, "TabLineSel", {link = accent.TabLineSel})
+  vim.api.nvim_set_hl(0, "Title", {link = accent.Title})
   vim.api.nvim_set_hl(0, "Visual", {bg = palette.grays.g, ctermbg = palette.grays.c})
-  vim.api.nvim_set_hl(0, "VisualNOS", {link = "Visual"})
-  vim.api.nvim_set_hl(0, "WarningMsg", {fg = palette.bgm.g, bg = palette.yellow.g, bold = true, ctermfg = palette.bgm.c, ctermbg = palette.yellow.c, cterm = {bold = true}})
   vim.api.nvim_set_hl(0, "WhiteSpace", {link = "Visual"})
-  vim.api.nvim_set_hl(0, "WildMenu", {link = "PmenuSel"})
   vim.api.nvim_set_hl(0, "WinBar", {link = "StatusLine"})
   vim.api.nvim_set_hl(0, "WinBarNC", {link = "StatusLineNC"})
   vim.api.nvim_set_hl(0, "WinSeparator", {fg = palette.bgm.g, bg = palette.bgm.g, ctermfg = palette.bgm.c, ctermbg = palette.bgm.c})
@@ -150,60 +156,53 @@ local function hl_native(rainbow)
   vim.api.nvim_set_hl(0, "Tooltip", {link = "Title"})
 end
 
-local function hl_syntax()
-  local rainbow = rainbow_shuffle()
-
+local function hl_syntax(rainbow)
   vim.api.nvim_set_hl(0, "Boolean", {link = rainbow[1]})
 
   vim.api.nvim_set_hl(0, "Character", {link = rainbow[2]})
   vim.api.nvim_set_hl(0, "String", {link = "Character"})
 
   vim.api.nvim_set_hl(0, "Constant", {link = rainbow[3]})
-  vim.api.nvim_set_hl(0, "Float", {link = "Constant"})
-  vim.api.nvim_set_hl(0, "Number", {link = "Constant"})
 
   vim.api.nvim_set_hl(0, "Keyword", {link = rainbow[4]})
-  vim.api.nvim_set_hl(0, "Conditional", {link = "Keyword", italic = true, cterm = {italic = true}})
-  vim.api.nvim_set_hl(0, "Exception", {link = "Conditional"})
-  vim.api.nvim_set_hl(0, "Label", {link = "Conditional"})
   vim.api.nvim_set_hl(0, "Operator", {link = "Keyword"})
-  vim.api.nvim_set_hl(0, "Repeat", {link = "Conditional"})
-  vim.api.nvim_set_hl(0, "Statement", {link = "Conditional"})
+  vim.api.nvim_set_hl(0, "Statement", {link = rainbow[4] .. "Italic"})
 
-  vim.api.nvim_set_hl(0, "Define", {link = rainbow[5]})
-  vim.api.nvim_set_hl(0, "Include", {link = "Define", bold = true, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "Macro", {link = "Define"})
-  vim.api.nvim_set_hl(0, "PreCondit", {link = "Define"})
-  vim.api.nvim_set_hl(0, "PreProc", {link = "Define"})
+  vim.api.nvim_set_hl(0, "PreProc", {link = rainbow[5]})
+  vim.api.nvim_set_hl(0, "Include", {link = rainbow[5] .. "Bold"})
 
   vim.api.nvim_set_hl(0, "Identifier", {link = rainbow[6]})
-  vim.api.nvim_set_hl(0, "Function", {link = "Identifier", bold = true, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "Variable", {link = "Identifier"})
+  vim.api.nvim_set_hl(0, "Function", {link = rainbow[6] .. "Bold"})
 
   vim.api.nvim_set_hl(0, "Type", {link = rainbow[7]})
-  vim.api.nvim_set_hl(0, "TypeDef", {link = "Type"})
-  vim.api.nvim_set_hl(0, "StorageClass", {link = "Type", bold = true, cterm = {bold = true}})
+  vim.api.nvim_set_hl(0, "StorageClass", {link = rainbow[7] .. "Bold"})
   vim.api.nvim_set_hl(0, "Structure", {link = "StorageClass"})
 
   vim.api.nvim_set_hl(0, "Special", {link = "NeuSpecial"})
-  vim.api.nvim_set_hl(0, "SpecialChar", {link = "Special", bold = true, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "Tag", {link = "Special", underline = true, cterm = {underline = true}})
-  vim.api.nvim_set_hl(0, "Delimeter", {link = "SpecialChar"})
-  vim.api.nvim_set_hl(0, "SpecialComment", {link = "Special", italic = true, cterm = {italic = true}})
+  vim.api.nvim_set_hl(0, "SpecialChar", {link = "NeuSpecialBold"})
+  vim.api.nvim_set_hl(0, "Delimiter", {link = "SpecialChar"})
+  vim.api.nvim_set_hl(0, "SpecialComment", {link = "NeuSpecialItalic"})
 
-  vim.api.nvim_set_hl(0, "Bold", {bold = true, cterm = {bold = true}})
-  vim.api.nvim_set_hl(0, "Italic", {italic = true, cterm = {italic = true}})
-  vim.api.nvim_set_hl(0, "Underline", {underline = true, cterm = {underline = true}})
+  local tag = vim.api.nvim_get_hl(0, {name = "Special", link = false})
+  tag.underline = true
+  tag.cterm = {underline = true}
+  vim.api.nvim_set_hl(0, "Tag", tag)
 
   vim.api.nvim_set_hl(0, "Debug", {link = "NeuHint"})
-  vim.api.nvim_set_hl(0, "Note", {link = "NeuInfo"})
   vim.api.nvim_set_hl(0, "Todo", {link = "NeuWarning"})
   vim.api.nvim_set_hl(0, "Error", {link = "NeuError"})
 end
 
-local function hl_terminal()
-  local palette = Palette.get(Palette.current())
+local function hl_treesitter()
+  vim.api.nvim_set_hl(0, "@variable", {link = "Identifier"})
+  vim.api.nvim_set_hl(0, "@keyword.conditional", {link = "Conditional"})
+  vim.api.nvim_set_hl(0, "@keyword.repeat", {link = "Repeat"})
+  vim.api.nvim_set_hl(0, "@keyword.exception", {link = "Exception"})
+  vim.api.nvim_set_hl(0, "@keyword.import", {link = "Include"})
+  vim.api.nvim_set_hl(0, "@keyword.directive", {link = "PreProc"})
+end
 
+local function hl_terminal(palette)
   vim.g.terminal_color_0 = palette.bgs.g
   vim.g.terminal_color_8 = palette.bgm.g
 
@@ -229,56 +228,38 @@ local function hl_terminal()
   vim.g.terminal_color_15 = palette.fgm.g
 end
 
+-- Keep the same colors when :colorscheme neudom is reloaded in this instance.
+local palette_name, accent, syntax_rainbow
+
 function M.setup()
   vim.cmd("highlight clear")
 
-  if vim.fn.exists("syntax_on") then
+  if vim.fn.exists("syntax_on") == 1 then
     vim.cmd("syntax reset")
   end
 
-  vim.o.termguicolors = true
   vim.o.bg = "dark"
   vim.g["colors_name"] = "neudom"
 
-  local palette = Palette.get()
+  local palette = Palette.get(palette_name)
   local hlgrp = create_group(palette)
-
-  local boption = {}
-  local ioption = {}
+  palette_name = Palette.current()
+  accent = accent or pick_accent(hlgrp.rainbow)
+  syntax_rainbow = syntax_rainbow or rainbow_shuffle()
 
   for group, option in pairs(hlgrp.basic) do
-    vim.api.nvim_set_hl(0, group, option)
-
-    boption = vim.deepcopy(option)
-    boption.bold = true
-    boption.cterm = {bold = true}
-    vim.api.nvim_set_hl(0, group .. "Bold", boption)
-
-    ioption = vim.deepcopy(option)
-    ioption.italic = true
-    ioption.cterm = {italic = true}
-    vim.api.nvim_set_hl(0, group .. "Italic", ioption)
+    define_variant(group, option)
   end
 
-  for _, table in ipairs(hlgrp.rainbow) do
-    for group, option in pairs(table) do
-      vim.api.nvim_set_hl(0, group, option)
-
-      boption = vim.deepcopy(option)
-      boption.bold = true
-      boption.cterm = {bold = true}
-      vim.api.nvim_set_hl(0, group .. "Bold", boption)
-
-      ioption = vim.deepcopy(option)
-      ioption.italic = true
-      ioption.cterm = {italic = true}
-      vim.api.nvim_set_hl(0, group .. "Italic", ioption)
-    end
+  for _, color in ipairs(hlgrp.rainbow) do
+    local group, option = next(color)
+    define_variant(group, option, palette.bgm)
   end
 
-  hl_native(hlgrp.rainbow)
-  hl_syntax()
-  hl_terminal()
+  hl_native(palette, accent)
+  hl_syntax(syntax_rainbow)
+  hl_treesitter()
+  hl_terminal(palette)
 end
 
 return M
