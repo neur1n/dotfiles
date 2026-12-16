@@ -174,11 +174,11 @@ local glyph = {
 function M.setup_c()
   Mode.highlight()
 
-  local expr = Component.create(decor["left"], "NStart")
+  local expr = Component.create(decor["right"], "NStart")
   local label = Mode.multicursor()
   if label then
-    expr = expr .. Component.create(label, "NMCursor")
-    expr = expr .. Component.create(decor["right"], "NStart")
+    expr = Component.create(label, "NMCursor") .. expr
+    expr = Component.create(decor["left"], "NStart") .. expr
   end
 
   expr = expr .. Component.create({
